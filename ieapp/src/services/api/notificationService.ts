@@ -13,6 +13,12 @@ export const notificationService = {
     }
   },
 
+  // Un aviso puntual (pantalla de detalle)
+  getNotification: async (id: number): Promise<Notification> => {
+    const response = await apiClient.get(`/notifications/${id}`);
+    return response.data?.data ?? response.data;
+  },
+
   // Obtener notificaciones no leídas
   getUnreadNotifications: async (): Promise<Notification[]> => {
     try {

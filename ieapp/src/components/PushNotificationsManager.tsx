@@ -99,7 +99,9 @@ const PushNotificationsManager: React.FC = () => {
       return;
     }
     if (!(await waitForNavigation())) return;
-    if (destination?.kind === 'screen') navigationRef.navigate(destination.name, destination.params);
+    // Con pantalla propia se abre esa; si no (avisos especiales, aviso sin pantalla), el aviso puntual.
+    if (destination?.kind === 'screen' && destination.name !== 'Notifications') navigationRef.navigate(destination.name, destination.params);
+    else if (notificationId) navigationRef.navigate('NotificationDetail', { id: notificationId });
     else navigationRef.navigate('Notifications');
   }, [refreshUnread]);
 

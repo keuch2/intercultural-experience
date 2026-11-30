@@ -14,15 +14,10 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 import { useTabNavigation } from '../contexts/NavigationContext';
 import { useOptionalProgram } from '../contexts/ProgramContext';
 import { refreshesProcess, resolveNotificationDestination } from '../utils/notificationTarget';
+import { NOTIFICATION_ICONS as ICON_BY_TYPE } from './NotificationDetailScreen';
+import * as Notifications from 'expo-notifications';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
-
-const ICON_BY_TYPE: Record<Notification['type'], { icon: keyof typeof import('@expo/vector-icons').Ionicons.glyphMap; color: string }> = {
-  info: { icon: 'information-circle', color: '#3B82F6' },
-  success: { icon: 'checkmark-circle', color: '#10B981' },
-  warning: { icon: 'warning', color: '#F59E0B' },
-  error: { icon: 'alert-circle', color: '#EF4444' },
-};
 
 const NotificationsScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
@@ -43,7 +38,12 @@ const NotificationsScreen: React.FC = () => {
     }
   }, []);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  // Al volver a la pantalla y cuando llega una push con la pantalla abierta, se recarga la lista.
+  useFocusEffect(useCallback(() => {
+    load();
+    const sub = Notifications.addNotificationReceivedListener(() => load());
+    return () => sub.remove();
+  }, [load]));
 
   const { refreshUnread, setUnreadCount } = useTabNavigation();
   const program = useOptionalProgram();
@@ -60,9 +60,11 @@ const NotificationsScreen: React.FC = () => {
     if (program && refreshesProcess(n.category)) {
       await program.refresh();
     }
+    // Con pantalla propia (documentos, pagos, visa…) se abre esa; si no, el aviso completo.
     const destination = resolveNotificationDestination(flow, n.category, n.data);
     if (destination?.kind === 'url') Linking.openURL(destination.url).catch(() => {});
-    else if (destination?.kind === 'screen') (navigation as any).navigate(destination.name, destination.params);
+    else if (destination?.kind === 'screen' && destination.name !== 'Notifications') (navigation as any).navigate(destination.name, destination.params);
+    else (navigation as any).navigate('NotificationDetail', { id: n.id });
   };
 
   const markAll = async () => {

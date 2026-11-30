@@ -30,6 +30,7 @@ import AuPairSupportScreen from '../screens/AuPair/AuPairSupportScreen';
 import AuPairResourcesScreen from '../screens/AuPair/AuPairResourcesScreen';
 import AuPairOnboardingScreen from '../screens/AuPair/AuPairOnboardingScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
+import NotificationDetailScreen from '../screens/NotificationDetailScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import PushNotificationsManager from '../components/PushNotificationsManager';
 import ProgramDashboardScreen from '../screens/Program/ProgramDashboardScreen';
@@ -89,6 +90,7 @@ export type MainStackParamList = {
   AuPairResources: undefined;
   AuPairOnboarding: { programId?: number } | undefined;
   Notifications: undefined;
+  NotificationDetail: { id: number };
   NotificationSettings: { prompt?: boolean } | undefined;
   // Motor de programas
   ProgramDashboard: undefined;
@@ -147,6 +149,7 @@ const AuPairMatchesWithNav = withTabs(AuPairMatchesScreen);
 const AuPairSupportWithNav = withTabs(AuPairSupportScreen);
 const AuPairResourcesWithNav = withTabs(AuPairResourcesScreen);
 const NotificationsWithNav = withTabs(NotificationsScreen);
+const NotificationDetailWithNav = withTabs(NotificationDetailScreen);
 const ProgramDashboardWithNav = withTabs(ProgramDashboardScreen);
 const ProgramDocumentsWithNav = withTabs(ProgramDocumentsScreen);
 const ProgramEnglishTestWithNav = withTabs(ProgramEnglishTestScreen);
@@ -245,6 +248,7 @@ const MainNavigator: React.FC = () => {
         initialParams={authRequest?.programId ? { programId: authRequest.programId } : undefined}
       />
       <Stack.Screen name="Notifications" component={NotificationsWithNav} />
+      <Stack.Screen name="NotificationDetail" component={NotificationDetailWithNav} />
       <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
     </Stack.Navigator>
   </NavigationProvider>
